@@ -1,0 +1,67 @@
+use restaurante;
+
+create table cliente (
+cpf char(10) primary key,
+nome varchar(100) not null,
+endereco varchar(200)
+);
+
+create table mesa (
+numero char(2) primary key
+);
+
+create table atendente (
+matricula char(3) primary key,
+nome varchar(100) not null,
+salario decimal(10,2) not null,
+ matricula_responsavel char(3),
+ 
+ foreign key (matricula_responsavel)
+ references atendente(matricula)
+ );
+ 
+ create table telefone_atendente (
+ id int auto_increment primary key,
+ matricula char(3) not null,
+ telefone varchar(20) not null,
+ 
+ foreign key (matricula)
+ references atendente(matricula)
+ on delete cascade
+ );
+ 
+ create table pedido (
+ numero int auto_increment primary key,
+ hora_inicio datetime not null,
+ hora_fim datetime,
+ 
+ duracao_segundos int generated always as (timestampdiff(second, hora_inicio, hora_fim)) stored,
+ matricula_atendente char(3) not null,
+ numero_mesa char(2) not null,
+ cpf_cliente char (10),
+ 
+ foreign key (matricula_atendente)
+ references atendente(matricula),
+ 
+ foreign key (numero_mesa)
+ references mesa(numero),
+ 
+foreign key (cpf_cliente)
+ references cliente(cpf)
+);
+
+create table pedido_item (
+numero_pedido int,
+codigo_item int,
+quantidade int default 1,
+
+primary key (numero_pedido, codigo_item),
+
+foreign key (numero_pedido)
+references pedido(numero)
+on delete cascade,
+
+foreign key (codigo_item)
+references item(codigo)
+);
+
